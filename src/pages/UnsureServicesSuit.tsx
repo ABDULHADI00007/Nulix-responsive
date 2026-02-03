@@ -16,6 +16,9 @@ interface Product {
   para_4: string;
 }
 
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+
 const products: Product[] = [
   {
     name: "NuHelixX RE",
@@ -117,17 +120,67 @@ const products: Product[] = [
 
 
 export default function UnsureServicesSuit() {
+  const downloadPDF = async () => {
+    try {
+      const element = document.getElementById('comparison-table');
+      if (!element) {
+        console.error('Table element not found');
+        return;
+      }
+
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+
+      const imgWidth = 210;
+      const pageHeight = 295;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      pdf.save('NuHelixX_RE_Comparison.pdf');
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+    }
+  };
+
   return (
     <div className="overflow-x-auto rounded-lg">
-      <div className="text-center font-[Duck-cry] mt-[150px]">
+      <div className="text-center font-[Duck-cry] mt-[150px] relative">
         <h1 className="text-[3rem] tracking-[0.02em] mb-3">
           Head to Head Comparison 
         </h1>
         <p className="text-[3rem] tracking-[0.02em]">
           NuHelixX RE vs. Leading Real Estate CRMs
         </p>
+   <button
+  onClick={downloadPDF}
+  className="mx-auto lg:absolute lg:top-24 lg:right-14 bg-[#BCBF4F] hover:bg-[#bbbf4fc8] text-black px-4 sm:px-6 md:px-6 py-2 sm:py-2.5 md:py-2.5 rounded-xl sm:rounded-2xl flex items-center gap-2 transition-colors shadow-lg text-sm sm:text-base md:text-lg lg:text-xl font-semibold mt-6 mb-12 lg:mt-0 lg:mb-0"
+  style={{ fontFamily: 'Barlow, sans-serif' }}
+>
+  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+  <span className="whitespace-nowrap">Download PDF</span>
+</button>
       </div>
-      <table className="w-full border-collapse mt-[50px] font-[poppins]">
+      <table id="comparison-table" className="w-full border-collapse mt-[50px] font-[poppins]">
         <thead>
           <tr>
             <th className="w-1/5 bg- border border-gray-200 p-4 text-left font-semibold text-sm">Feature / Benefit</th>

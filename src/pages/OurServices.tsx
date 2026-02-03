@@ -11,6 +11,8 @@ import property_1 from "../assets/property_1.jpg";
 import property_2 from "../assets/property_2.jpg";
 import property_3 from "../assets/property_3.jpg";
 import AgentExperience from "./AgentExperience";
+import TechnologyInnovation from "./TechnologyInnovation";
+import FeatureBuilt from "./FeatureBuilt";
 
 type Service = {
   id: string;
@@ -218,76 +220,7 @@ function ServiceItem({ service }: { service: Service }) {
       ref={containerRef}
       className="relative border-t h-[200px] max-h-[280px] last:border-b overflow-hidden py-14 px-4"
     >
-      {/* mobile layout: visible on small screens, hidden at md+ */}
-      <div className="md:hidden flex items-center justify-between">
-        <span className="font-poppins text-sm font-medium text-gray-800 w-12 ">
-          {service.number}
-        </span>
-
-        <div className="flex-1 flex items-center justify-center relative min-h-[140px] px-4">
-          <div
-            ref={leftBracketRef}
-          />
-           
-
-          <div
-            ref={rightBracketRef}
-         />
-           
-
-          <div ref={titleRef} className="text-center w-full  z-10">
-            <div
-              ref={CrmRef}
-              className="flex items-center justify-center gap-4 -top-14 relative"
-            >
-              <span className="text-[120px] lg:text-[120px]">{leftWord}</span>
-
-              {/* placeholder controls spacing between words; icon is centered absolutely inside it */}
-              <div
-                ref={placeholderRef}
-                className="inline-block h-[100px] relative"
-                aria-hidden
-              >
-                <div
-                  ref={iconRef}
-                  className="w-[100px] h-[100px] rounded-xl overflow-hidden bg-transparent shadow-lg flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                >
-                  {service.img && (
-                    <img
-                      src={service.img}
-                      alt={service.title}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                </div>
-                {/* fallback static image for md screens (hidden on lg to avoid duplicate with animated icon) */}
-                {service.img && (
-                  <img
-                    src={service.img}
-                    alt={service.title}
-                    className="hidden md:block lg:hidden w-[100px] h-[100px] rounded-xl overflow-hidden object-cover shadow-lg"
-                  />
-                )}
-              </div>
-
-              <span className="text-[120px] lg:text-[120px]">{rightWords}</span>
-            </div>
-          </div>
-        </div>
-
-        <span className="font-poppins text-sm font-medium text-gray-800 w-24 text-right">
-          / See more
-        </span>
-      </div>
-
-      <div className="md:hidden mt-6 text-center px-4 font-poppins">
-        <div ref={descRef} />
-        <div className="mt-4">
-          <button ref={exploreRef}>{/* Explore */}</button>
-        </div>
-      </div>
-
-
+{/* lg layout: hidden on mobile/md, visible from lg and up. Keeps animated icon/structure */}
 
 
 
@@ -302,14 +235,14 @@ function ServiceItem({ service }: { service: Service }) {
 
       {/* responsive  */}
 
-        {/* md-only layout: hidden on mobile and lg, visible only on md (768px - 1023px). A compact card-style static design */}
-        <div className="hidden md:flex lg:hidden items-center gap-4 bg-white/5 p-4 rounded-lg">
-          <div className="w-28 flex-shrink-0">
+        {/* md layout: visible on mobile and md, hidden on lg and up. Card-style static design */}
+        <div className="flex lg:hidden items-center gap-3 md:gap-4 bg-white/5 p-3 md:p-4 rounded-lg">
+          <div className="w-20 md:w-28 flex-shrink-0">
             {service.img && (
               <img
                 src={service.img}
                 alt={service.title}
-                className="w-28 h-20 object-cover rounded-md shadow-sm"
+                className="w-20 h-16 md:w-28 md:h-20 object-cover rounded-md shadow-sm"
               />
             )}
           </div>
@@ -317,17 +250,17 @@ function ServiceItem({ service }: { service: Service }) {
           <div className="flex-1">
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-sm text-gray-500 font-medium">{service.number}</div>
-                <div className="mt-1 font-poppins font-semibold text-2xl leading-tight">
-                  <span className="block text-2xl">
-                    {leftWord} <span className="inline-block ml-2 text-2xl">{rightWords}</span>
+                <div className="text-xs md:text-sm text-gray-500 font-medium">{service.number}</div>
+                <div className="mt-1 font-poppins font-semibold text-lg md:text-2xl leading-tight">
+                  <span className="block text-lg md:text-2xl">
+                    {leftWord} <span className="inline-block ml-1 md:ml-2 text-lg md:text-2xl">{rightWords}</span>
                   </span>
                 </div>
               </div>
-              <div className="text-sm text-gray-400">/ See more</div>
+              <div className="text-xs md:text-sm text-gray-400">/ See more</div>
             </div>
 
-            <p className="mt-3 text-sm text-gray-600 font-poppins">{service.description}</p>
+            <p className="mt-2 md:mt-3 text-xs md:text-sm text-gray-600 font-poppins">{service.description}</p>
           </div>
         </div>
 
@@ -424,16 +357,19 @@ export function OurServices() {
           </h2>
         </div>
 
+        <UnsureServicesSuit />
+
         <div className="space-y-2 flex flex-col justify-center">
           {services.map((s) => (
             <ServiceItem key={s.id} service={s} />
           ))}
         </div>
-        <UnsureServicesSuit />
         <ClientTestimonial />
         <AgentExperience />
         <ClientExperience />
         <AnalyticsGrowth />
+        <TechnologyInnovation />
+        <FeatureBuilt />
 
         <FAQSection />
         <Contact />

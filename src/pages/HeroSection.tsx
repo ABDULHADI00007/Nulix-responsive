@@ -5,7 +5,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import property_1 from "../assets/property_2.jpg";
 import { OurServices } from "./OurServices";
 
-
 export function Bracket({
   side = "left",
   className = "",
@@ -43,9 +42,13 @@ function HeroSection() {
   const layer2 = useRef<HTMLDivElement | null>(null);
   const layer3 = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const costDescRef = useRef<HTMLDivElement | null>(null); // Ref for cost description paragraph
-  const heroContentRef = useRef<HTMLDivElement | null>(null); // New ref for content to move up
+  const costDescRef = useRef<HTMLDivElement | null>(null);
+  const heroContentRef = useRef<HTMLDivElement | null>(null);
   const headlineRef = useRef<HTMLDivElement | null>(null);
+  
+  // New refs for mobile/tablet
+  const mobileCardsContainerRef = useRef<HTMLDivElement | null>(null);
+  const mobileHeadlineRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -54,43 +57,8 @@ function HeroSection() {
 
     const ctx = gsap.context(() => {
       const isDesktop = window.innerWidth >= 1024;
-      const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
-      const isMobile = window.innerWidth < 768;
 
-      // If NOT desktop, skip heavy animations and show static content instead.
-      // This makes tablet/mobile a static site (no GSAP pin/scroll animations).
-      if (!isDesktop) {
-        // reset transforms / reveal layers so the layout is static and visible
-        try {
-          gsap.set([layer1.current, layer2.current, layer3.current], {
-            clearProps: "all",
-            opacity: 1,
-            display: "block",
-            x: 0,
-            rotation: 0,
-          });
-          gsap.set(cardRef.current, { clearProps: "all", x: 0, y: 0 });
-          gsap.set(stackRef.current, {
-            clearProps: "all",
-            x: 0,
-            y: 0,
-            scale: 1,
-          });
-          gsap.set(innerRef.current, { clearProps: "all", x: 0 });
-          gsap.set(heroContentRef.current, {
-            clearProps: "all",
-            y: 0,
-            opacity: 1,
-          });
-        } catch (e) {
-          // ignore when refs are null during hydration
-        }
-
-        // Don't create ScrollTriggers or pinning on smaller screens
-        return;
-      }
-
-      // Desktop animations (1024px+)
+      // ==================== DESKTOP ANIMATIONS ====================
       if (isDesktop) {
         gsap.set(layer1.current, { x: 0, rotation: 4 });
         gsap.set(layer2.current, { x: 0, rotation: -2 });
@@ -100,23 +68,20 @@ function HeroSection() {
 
         const cardSpacing = 290;
         const horizontalDistance = window.innerWidth;
-
-        // Increase scroll height so the sequence can play fully (hero down, then card slide, then horizontal)
         const totalScrollHeight = window.innerHeight * 8;
 
         const master = gsap.timeline({
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top top",
-            end: () => "+=" + totalScrollHeight, // Use the new, higher scroll height
-            scrub: 1, // longer scrub for smoother, eased mapping from scroll to timeline
+            end: () => "+=" + totalScrollHeight,
+            scrub: 1,
             pin: true,
           },
         });
 
-        // headline: animate from below into view when it enters
+        // Headline animation
         if (headlineRef.current) {
-          // create a ScrollTrigger that starts a fresh tween on each enter so a delay runs every time
           let headlineTween: gsap.core.Tween | null = null;
 
           ScrollTrigger.create({
@@ -126,7 +91,7 @@ function HeroSection() {
               if (headlineTween) headlineTween.kill();
               headlineTween = gsap.fromTo(
                 headlineRef.current,
-                { y: 60, opacity: 0 },
+                { y: 50, opacity: 0 },
                 {
                   y: 0,
                   opacity: 1,
@@ -139,14 +104,8 @@ function HeroSection() {
           });
         }
 
-        // === Phase 1: Vertical Movement (move whole hero down) ===
-        // Move card stack down distance used for both hero content and cards
-        // const verticalMove = window.innerHeight * 1.5; // distance to move content off-screen
-
-        // counter-shift the stack up so it visually stays while hero content moves down
         master.set(stackRef.current, { y: 0 }, 0);
 
-        // Move the main hero content down (including the large text) first
         master.to(
           heroContentRef.current,
           {
@@ -157,16 +116,13 @@ function HeroSection() {
           0
         );
 
-        // delay the stack/card vertical movement by 2 seconds so it waits before sliding
-        const cardDelay = 0.5; // seconds
-        // animate the whole stack group down (this moves card + layers together)
+        const cardDelay = 0.5;
         master.to(
           stackRef.current,
           { y: 450, scale: 0.9, ease: "power1.out" },
           0
         );
 
-        // spread layers horizontally at the same time (no vertical y here)
         master.to(
           layer1.current,
           { x: cardSpacing * 1, rotation: 0, left: 0, ease: "power1.out" },
@@ -183,136 +139,54 @@ function HeroSection() {
           cardDelay
         );
 
-        // === Phase 1: Layers spread (Cost card stays at y: 0) ===
-        // No animation for cardRef here - it stays in place like the image
-
-        // === Phase 2: Cost card moves VERTICALLY DOWN (ONLY after more scroll) ===
         const costCardVerticalDelay = cardDelay + 1.2;
         master.to(
           cardRef.current,
           { 
-            y: 350,  // Move down vertically ONLY
+            y: 300,
             ease: "power1.out",
             duration: 1
           },
-          costCardVerticalDelay // After more scroll
+          costCardVerticalDelay
         );
 
-        // Cost description gets animation like the layers (rotate, spread)
         master.to(
           costDescRef.current,
           {
-            x: cardSpacing * 1,  // Spread position like layer4
-            rotation: 0,  // Reset rotation
+            x: cardSpacing * 1,
+            rotation: 0,
             opacity: 1,
             y: 0,
             ease: "power1.out",
             duration: 1.5,
-            
           },
-          costCardVerticalDelay + 0.1  // Slight delay after card starts moving
+          costCardVerticalDelay + 0.1
         );
 
-        // === Phase 3: Horizontal scroll continues (just like before) ===
         master.to(
           innerRef.current,
           {
             x: -horizontalDistance,
             ease: "power1.inOut",
           },
-          costCardVerticalDelay + 1.5  // Start after Cost card moves
+          costCardVerticalDelay + 1.5
         );
-      }
-
-      // Tablet animations (768px - 1023px) - optimized for tablet experience
-      if (isTablet) {
-        // Disable complex desktop animations but keep some visual effects
-        gsap.set([layer1.current, layer2.current, layer3.current], {
-          opacity: 0,
+      } else {
+        // ==================== MOBILE & TABLET ====================
+        // Clear desktop styles
+        gsap.set([layer1.current, layer2.current, layer3.current, cardRef.current, stackRef.current, costDescRef.current], {
+          clearProps: "all",
         });
 
-        // Simple tablet headline animation
-        if (headlineRef.current) {
+        // Animate headline when it enters viewport
+        if (mobileHeadlineRef.current) {
           ScrollTrigger.create({
-            trigger: headlineRef.current,
-            start: "top 75%",
-            onEnter: () => {
-              gsap.fromTo(
-                headlineRef.current,
-                { y: 40, opacity: 0 },
-                {
-                  y: 0,
-                  opacity: 1,
-                  duration: 0.7,
-                  ease: "power2.out",
-                }
-              );
-            },
-          });
-        }
-
-        // Tablet card animation - simpler than desktop but more than mobile
-        if (stackRef.current) {
-          ScrollTrigger.create({
-            trigger: stackRef.current,
-            start: "top 60%",
-            onEnter: () => {
-              gsap.fromTo(
-                stackRef.current,
-                { y: 60, opacity: 0.7, scale: 0.95 },
-                {
-                  y: 0,
-                  opacity: 1,
-                  scale: 1,
-                  duration: 0.9,
-                  ease: "power2.out",
-                }
-              );
-            },
-          });
-        }
-
-        // Tablet: keep visual entrance animations only. We intentionally
-        // DO NOT animate innerRef.x on tablet so scrolling remains vertical.
-      }
-
-      // Mobile animations (under 768px) - simplest and most performant
-      if (isMobile) {
-        // Hide desktop layers completely on mobile
-        gsap.set([layer1.current, layer2.current, layer3.current], {
-          opacity: 0,
-          display: "none",
-        });
-
-        // Simple fade-in animation for mobile headline
-        if (headlineRef.current) {
-          ScrollTrigger.create({
-            trigger: headlineRef.current,
+            trigger: mobileHeadlineRef.current,
             start: "top 80%",
             onEnter: () => {
               gsap.fromTo(
-                headlineRef.current,
-                { y: 30, opacity: 0 },
-                {
-                  y: 0,
-                  opacity: 1,
-                  duration: 0.6,
-                  ease: "power2.out",
-                }
-              );
-            },
-          });
-        }
-
-        // Simple scroll-triggered animation for mobile cards
-        if (stackRef.current) {
-          ScrollTrigger.create({
-            trigger: stackRef.current,
-            start: "top 70%",
-            onEnter: () => {
-              gsap.fromTo(
-                stackRef.current,
-                { y: 50, opacity: 0.8 },
+                mobileHeadlineRef.current,
+                { y: 50, opacity: 0 },
                 {
                   y: 0,
                   opacity: 1,
@@ -321,9 +195,33 @@ function HeroSection() {
                 }
               );
             },
+            once: true,
           });
         }
 
+        // Animate each card in sequence
+        if (mobileCardsContainerRef.current) {
+          const cards = mobileCardsContainerRef.current.querySelectorAll('.mobile-card');
+          
+          cards.forEach((card, index) => {
+            gsap.set(card, { opacity: 0, y: 60 });
+            
+            ScrollTrigger.create({
+              trigger: card,
+              start: "top 80%",
+              onEnter: () => {
+                gsap.to(card, {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.7,
+                  ease: "power2.out",
+                  delay: index * 0.1,
+                });
+              },
+              once: true,
+            });
+          });
+        }
       }
     }, containerRef);
 
@@ -334,53 +232,12 @@ function HeroSection() {
     <main
       id="analytics"
       ref={containerRef}
-      className="min-h-[100vh] overflow-x-hidden lg:overflow-hidden"
+      className="w-full overflow-x-hidden "
     >
-   
       <div ref={innerRef} className="flex flex-col lg:flex-row">
+        {/* First Screen */}
         <div className="w-full lg:w-screen lg:h-screen flex-shrink-0">
           <div className="min-h-screen bg-[#f5f5f5]">
-            {/* <header className=" flex items-start justify-between px-4 md:px-8 md:py-6">
-              <div className="text-2xl md:text-3xl font-bold tracking-tight">
-                ZIPGIO
-              </div>
-
-              <nav className="hidden lg:flex items-center gap-2">
-                <button className="px-6 xl:px-8 py-3 xl:py-4 rounded-full text-gray-800 hover:bg-gray-200 transition-colors text-sm xl:text-base">
-                  About
-                </button>
-                <button className="px-6 xl:px-8 py-3 xl:py-4 rounded-full text-gray-800 hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm xl:text-base">
-                  Services
-                  <ChevronDown size={20} />
-                </button>
-                <button className="px-6 xl:px-8 py-3 xl:py-4 rounded-full text-gray-800 hover:bg-gray-200 transition-colors text-sm xl:text-base">
-                  Resources
-                </button>
-                <button className="px-6 xl:px-8 py-3 xl:py-4 rounded-full text-gray-800 hover:bg-gray-200 transition-colors text-sm xl:text-base">
-                  Packages
-                </button>
-              </nav>
-
-              <div className="hidden md:flex items-center gap-3">
-                <button className="px-4 md:px-6 xl:px-8 py-3 xl:py-4  bg-[#BCBF4F] hover:bg-[#00d066] text-black font-medium rounded-full transition-colors text-sm xl:text-base">
-                  Book a call
-                </button>
-                <button className="w-12 h-12 xl:w-14 xl:h-14  bg-[#BCBF4F] hover:bg-[#00d066] rounded-full flex items-center justify-center transition-colors">
-                  <ArrowUpRight
-                    size={20}
-                    className="text-black xl:w-6 xl:h-6"
-                  />
-                </button>
-              </div>
-
-              <button
-                className="lg:hidden p-2"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              >
-                <Menu size={24} className="text-gray-800" />
-              </button>
-            </header> */}
-
             {mobileMenuOpen && (
               <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-4">
                 <nav className="flex flex-col gap-2">
@@ -397,19 +254,19 @@ function HeroSection() {
                   <button className="px-6 py-3 rounded-full text-gray-800 hover:bg-gray-100 transition-colors text-left">
                     Packages
                   </button>
-                  <button className="mt-4 px-6 py-3  bg-[#BCBF4F] hover:bg-[#00d066] text-black font-medium rounded-full transition-colors">
+                  <button className="mt-4 px-6 py-3 bg-[#BCBF4F] hover:bg-[#00d066] text-black font-medium rounded-full transition-colors">
                     Book a call
                   </button>
                 </nav>
               </div>
             )}
 
-            {/* The content that needs to move up and off-screen */}
-            <div ref={heroContentRef}>
+            {/* ==================== DESKTOP CONTENT ==================== */}
+            <div ref={heroContentRef} className="hidden lg:block pt-8">
               <main className="px-4 md:px-8 lg:px-16 py-12 md:py-16">
                 <div className="max-w-7xl flex justify-center mx-auto">
                   <div className="relative">
-                    <div className="hidden lg:flex items-start gap-4 xl:gap-8">
+                    <div className="flex items-start gap-4 xl:gap-8">
                       <div className="flex-1 leading-[180px]">
                         <h1 className="text-[80px] flex justify-center font-[Duck-cry] xl:text-[200px] font-black tracking-[8px] text-[#1F1F1F] mb-2 xl:mb-4">
                           The DNA of Every
@@ -421,14 +278,15 @@ function HeroSection() {
                           </h2>
 
                           <div className="relative flex" ref={stackRef}>
+                            {/* Layer 1 - AI in our DNA */}
                             <div
                               ref={layer1}
-                              className="absolute w-[200px] h-[240px] left-[10px] xl:w-[280px] xl:h-[280px] rounded-[28px] bg-[#B8A3F8] transform rotate-[4deg] shadow-2xl hidden lg:block z-0"
+                              className="absolute w-[200px] h-[240px] left-[10px] xl:w-[280px] xl:h-[280px] rounded-[28px] bg-[#B8A3F8] transform rotate-[4deg] shadow-2xl z-0"
                             >
-                              <h2 className="absolute  inset-0 flex justify-center text-center font-[Duck-cry] tracking-[1px] leading-[1.5] xl:text-[2.5rem]">
+                              <h2 className="absolute inset-0 flex justify-center text-center font-[Duck-cry] tracking-[1px] leading-[1.5] xl:text-[2.5rem] pt-4">
                                 AI in our DNA
                               </h2>
-                              <p className="absolute font-light bottom-4 left-4 font-[poppins] right-4 text-sm xl:text-base ">
+                              <p className="absolute font-light bottom-4 left-4 font-[poppins] right-4 text-sm xl:text-base">
                                 NuHelixX RE is AI-first — built with
                                 intelligence at its core. Automation drives
                                 every step: real-time lead scoring, smart
@@ -437,28 +295,32 @@ function HeroSection() {
                                 connections.
                               </p>
                             </div>
+
+                            {/* Layer 2 - Smart Automation */}
                             <div
                               ref={layer2}
-                              className="absolute w-[200px] h-[240px] -left-[13px] xl:w-[280px] xl:h-[280px] rounded-[24px]  bg-[#BCBF4F] transform rotate-[-4deg] shadow-lg hidden lg:block z-0"
+                              className="absolute w-[200px] h-[240px] -left-[13px] xl:w-[280px] xl:h-[280px] rounded-[24px] bg-[#BCBF4F] transform rotate-[-4deg] shadow-lg z-0"
                             >
-                              <h2 className="absolute  inset-0 flex justify-center text-center font-[Duck-cry] tracking-[1px] leading-[1.5] xl:text-[2.5rem]">
+                              <h2 className="absolute inset-0 flex justify-center text-center font-[Duck-cry] tracking-[1px] leading-[1.5] xl:text-[2.5rem] pt-4">
                                 Smart Automation
                               </h2>
-                              <p className="absolute font-light bottom-11 left-4 font-[poppins] right-4 text-sm xl:text-base  ">
+                              <p className="absolute font-light bottom-11 left-4 font-[poppins] right-4 text-sm xl:text-base">
                                 NuHelixX RE automates the busywork — from
                                 tagging leads to scheduling follow-ups. Its AI
                                 learns your habits, prioritizes tasks, and keeps
                                 your pipeline on track. Less admin. More sales.
                               </p>
                             </div>
+
+                            {/* Layer 3 - Seamless Transactions */}
                             <div
                               ref={layer3}
-                              className="absolute w-[200px] h-[240px] xl:w-[280px] xl:h-[280px] rounded-[28px] bg-[#00bfa5] transform hidden lg:block"
+                              className="absolute w-[200px] h-[240px] xl:w-[280px] xl:h-[280px] rounded-[28px] bg-[#00bfa5] transform z-0"
                             >
-                              <h2 className="absolute inset-0 flex justify-center text-center font-[Duck-cry] tracking-[1px] leading-[1.5] xl:text-[2.5rem]">
+                              <h2 className="absolute inset-0 flex justify-center text-center font-[Duck-cry] tracking-[1px] leading-[1.5] xl:text-[2.5rem] pt-4">
                                 Seamless Transactions
                               </h2>
-                              <p className="absolute bottom-5 left-4 font-[poppins] font-light right-4 text-sm xl:text-base ">
+                              <p className="absolute bottom-5 left-4 font-[poppins] font-light right-4 text-sm xl:text-base">
                                 Manage offers, inspections, and closings in one
                                 dashboard. Stay on top of deadlines, documents,
                                 and deals — effortlessly. NuHelixX RE gives you
@@ -467,6 +329,7 @@ function HeroSection() {
                               </p>
                             </div>
 
+                            {/* Cost Card */}
                             <div
                               ref={cardRef}
                               className="w-[200px] h-[200px] xl:w-[280px] xl:h-[280px] rounded-3xl overflow-hidden relative p-1 z-10"
@@ -474,15 +337,15 @@ function HeroSection() {
                               <div className="w-full h-full rounded-3xl overflow-hidden relative">
                                 <img
                                   src={property_1}
-                                  alt="Woman smiling"
+                                  alt="Cost savings"
                                   className="w-full h-full object-cover"
                                 />
                                 <div className="absolute bottom-4 xl:bottom-8 left-4 xl:left-6 text-white">
                                   <div className="text-3xl xl:text-5xl font-bold mb-1">
-                                   Cost
+                                    Cost
                                   </div>
                                   <div className="text-sm xl:text-lg font-medium">
-                                  Save-time-and 
+                                    Save-time-and
                                   </div>
                                   <div className="text-sm xl:text-lg font-medium">
                                     money
@@ -491,13 +354,12 @@ function HeroSection() {
                               </div>
                             </div>
 
-                            {/* Cost Description - appears when card moves down */}
+                            {/* Cost Description */}
                             <div
                               ref={costDescRef}
-                              className="absolute top-[395px] left-4 w-[200px] xl:w-[800px]  bg-[#BCBF4F] shadow-[0_20px_40px_rgba(0,0,0,0.15),0_8px_16px_rgba(0,0,0,0.1)]   rounded-2xl p-4 xl:p-8  z-0 opacity-0 text-left "
+                              className="absolute top-[395px] left-4 w-[200px] xl:w-[800px] bg-[#BCBF4F] shadow-[0_20px_40px_rgba(0,0,0,0.15),0_8px_16px_rgba(0,0,0,0.1)] rounded-2xl p-4 xl:p-8 z-0 opacity-0 text-left"
                             >
-                              
-                              <p className="font-[poppins] font-light text-xs xl:text-xl  leading-relaxed tracking-wide ">
+                              <p className="font-[poppins] font-light text-xs xl:text-xl leading-relaxed tracking-wide">
                                 NuHelixX RE saves both time and money by replacing multiple tools with one platform. Data being entered once and AI handling training, tagging, and follow-ups, agents cut hours of admin work every week — turning wasted time into more revenue and measurable cost savings.
                               </p>
                             </div>
@@ -510,61 +372,9 @@ function HeroSection() {
                       </div>
                     </div>
 
-                    <div className="lg:hidden">
-                      <div className="flex text-center items-start gap-2 mb-4">
-                        <h1 className="text-[40px] sm:text-[50px] md:text-[70px] font-black leading-none tracking-tighter flex-1">
-                          The DNA of Every <br />Deal in Action
-                        </h1>
-                      </div>
-
-                      <div className="flex items-start gap-2 mb-6">
-                        <h2 className="text-[40px] sm:text-[50px] md:text-[70px] font-black leading-none tracking-tighter">
-                          
-                        </h2>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <h2 className="text-[40px] sm:text-[50px] md:text-[70px] font-black leading-none tracking-tighter flex-1">
-                        
-                        </h2>
-                      </div>
-
-                      <div className="mb-6 flex justify-center">
-                        <div className="relative">
-                          {/* Desktop layers - hidden on mobile/tablet */}
-                          <div className="absolute w-[200px] h-[240px] left-[10px] xl:w-[280px] xl:h-[280px] rounded-[28px] bg-[#B8A3F8] transform rotate-[4deg] shadow-2xl hidden lg:block z-0" />
-                          <div className="absolute w-[200px]  h-[240px] left-[10px] xl:w-[280px] xl:h-[280px] rounded-[28px] bg-[#B8A3F8] transform rotate-[4deg] shadow-2xl hidden lg:block z-0" />
-                          <div className="absolute w-[200px] h-[240px] left-[10px] xl:w-[280px] xl:h-[280px] rounded-[28px] bg-[#B8A3F8] transform rotate-[4deg] shadow-2xl hidden lg:block z-0" />
-
-                          <div className="w-[220px] h-[250px] sm:w-[260px] sm:h-[290px] md:w-[300px] md:h-[330px] rounded-3xl overflow-hidden relative bg-gradient-to-br from-[#00e676] via-[#00e676] to-purple-400 p-1 z-10">
-                            <div className="w-full h-full rounded-3xl overflow-hidden relative">
-                              <img
-                                src={property_1}
-                                alt="Woman smiling"
-                                className="w-full h-full object-cover"
-                              />
-                              <div className="absolute bottom-4 left-4 text-white">
-                                <div className="text-3xl sm:text-4xl md:text-5xl font-bold mb-1">
-                                  +40%
-                                </div>
-                                <div className="text-sm sm:text-base md:text-lg font-medium">
-                                  Lead-to-customer
-                                </div>
-                                <div className="text-sm sm:text-base md:text-lg font-medium">
-                                  conversions
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between mt-8 md:mt-12  gap-8">
+                    <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between mt-8 md:mt-12 gap-8">
                       <div className="flex items-center xl:relative xl:-top-[220px] gap-3">
-                        <ArrowDown
-                          size={20}
-                          className="text-gray-800 md:w-6 md:h-6"
-                        />
+                        <ArrowDown size={20} className="text-gray-800 md:w-6 md:h-6" />
                         <span className="text-base font-[600] md:text-lg text-gray-800">
                           Scroll for more
                         </span>
@@ -579,45 +389,164 @@ function HeroSection() {
                         </p>
 
                         <div className="flex items-center gap-3">
-                          <button className="px-6 md:px-8 py-3 md:py-4  bg-[#BCBF4F] hover:bg-[#bbbf4fc8] text-black font-medium rounded-full transition-colors text-sm md:text-base">
+                          <button className="px-6 md:px-8 py-3 md:py-4 bg-[#BCBF4F] hover:bg-[#bbbf4fc8] text-black font-medium rounded-full transition-colors text-sm md:text-base">
                             Get started
                           </button>
-                          <button className="w-12 h-12 md:w-14 md:h-14  bg-[#BCBF4F] hover:bg-[#bbbf4fc8] rounded-full flex items-center justify-center transition-colors">
-                            <ArrowUpRight
-                              size={20}
-                              className="text-black md:w-6 md:h-6"
-                            />
+                          <button className="w-12 h-12 md:w-14 md:h-14 bg-[#BCBF4F] hover:bg-[#bbbf4fc8] rounded-full flex items-center justify-center transition-colors">
+                            <ArrowUpRight size={20} className="text-black md:w-6 md:h-6" />
                           </button>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-                <div ref={headlineRef} className="transform-gpu opacity-[0]">
+
+                {/* Desktop Headline */}
+                <div ref={headlineRef} className="transform-gpu opacity-[0] mt-16">
                   <p>
                     <span className="text-[60px] sm:text-[80px] md:text-[100px] lg:text-[120px] font-[Duck-cry] leading-none font-[600]">
-                     One <br />
+                      One <br />
                       Subscription <br />
                       <div className="flex gap-2 sm:gap-4 items-center leading-none">
-                        <p>All</p> <br />
+                        <p>All</p>
                         <img
                           src="https://43675023.fs1.hubspotusercontent-na1.net/hubfs/43675023/raw_assets/public/ZipcioTheme/img/rocket.svg"
-                          alt="Steroids"
+                          alt="Rocket"
                           className="h-[30px] sm:h-[40px] md:h-[50px] lg:h-[60px]"
                         />
                       </div>
-                     Features
+                      Features
                     </span>
                   </p>
                 </div>
               </main>
             </div>
+
+            {/* ==================== MOBILE & TABLET CONTENT ==================== */}
+            <div className="lg:hidden">
+              <div className="px-4 sm:px-6 md:px-8 py-8 md:py-12">
+                {/* Main Headline */}
+                <div className="mb-8 md:mb-12">
+                  <h1 className="text-[36px] sm:text-[48px] md:text-[64px] font-[Duck-cry] font-black leading-tight tracking-tight text-[#1F1F1F] text-center">
+                    The DNA of Every<br />Deal in Action
+                  </h1>
+                </div>
+
+                {/* Introduction Text */}
+                <div className="max-w-2xl mx-auto mb-8 md:mb-12">
+                  <p className="text-base sm:text-lg md:text-xl text-gray-800 font-[600] leading-relaxed text-center mb-6 md:mb-8">
+                    NuHelixX RE unifies the entire real estate journey on
+                    one platform—giving brokerages full visibility,
+                    reducing agent admin work, and delivering clients a
+                    seamless, transparent experience from first meeting to
+                    final signature.
+                  </p>
+
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button className="w-full sm:w-auto px-6 md:px-8 py-3 md:py-4 bg-[#BCBF4F] hover:bg-[#bbbf4fc8] text-black font-medium rounded-full transition-colors text-sm md:text-base">
+                      Get started
+                    </button>
+                    <button className="w-12 h-12 md:w-14 md:h-14 bg-[#BCBF4F] hover:bg-[#bbbf4fc8] rounded-full flex items-center justify-center transition-colors">
+                      <ArrowUpRight size={20} className="text-black md:w-6 md:h-6" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Scroll Indicator */}
+                <div className="flex items-center justify-center gap-3 mb-12 md:mb-16">
+                  <ArrowDown size={20} className="text-gray-800" />
+                  <span className="text-base font-[600] text-gray-800">
+                    Scroll for more
+                  </span>
+                </div>
+              </div>
+
+              {/* Phase 1: One Subscription Headline */}
+              <div className="px-4 sm:px-6 md:px-8 py-12 md:py-16">
+                <div ref={mobileHeadlineRef} className="mb-12 md:mb-20">
+                  <h2 className="text-[40px] sm:text-[56px] md:text-[72px] font-[Duck-cry] font-[600] leading-tight text-[#1F1F1F] text-center">
+                    One<br />
+                    Subscription<br />
+                    <span className="flex items-center justify-center gap-2 md:gap-4">
+                      All
+                      <img
+                        src="https://43675023.fs1.hubspotusercontent-na1.net/hubfs/43675023/raw_assets/public/ZipcioTheme/img/rocket.svg"
+                        alt="Rocket"
+                        className="h-[32px] sm:h-[40px] md:h-[52px]"
+                      />
+                    </span>
+                    Features
+                  </h2>
+                </div>
+
+                {/* Phase 2: Cards in Column */}
+                <div ref={mobileCardsContainerRef} className="max-w-md md:max-w-none mx-auto md:mx-0 space-y-10 md:space-y-12 pb-12 md:pb-16">
+                  {/* Card 1 - AI in our DNA */}
+                  <div className="mobile-card w-full min-h-[320px] sm:min-h-[360px] md:min-h-[450px] rounded-[28px] bg-[#B8A3F8] shadow-xl p-8 sm:p-10 md:p-14">
+                    <h3 className="text-3xl sm:text-4xl md:text-7xl font-[Duck-cry] tracking-wide mb-6 text-center">
+                      AI in our DNA
+                    </h3>
+                    <p className="font-[poppins] font-light text-base sm:text-lg md:text-3xl md:leading-tight leading-normal mt-8 md:mt-12">
+                      NuHelixX RE is AI-first — built with intelligence at its core. Automation drives every step: real-time lead scoring, smart follow-ups, and behavior-based property matching. Smarter insights. Stronger connections.
+                    </p>
+                  </div>
+
+                  {/* Card 2 - Smart Automation */}
+                  <div className="mobile-card w-full min-h-[320px] sm:min-h-[360px] md:min-h-[450px] rounded-[28px] bg-[#BCBF4F] shadow-xl p-8 sm:p-10 md:p-14">
+                    <h3 className="text-3xl sm:text-4xl md:text-7xl font-[Duck-cry] tracking-wide mb-6 text-center">
+                      Smart Automation
+                    </h3>
+                    <p className="font-[poppins] font-light text-base sm:text-lg md:text-3xl md:leading-tight leading-normal mt-8 md:mt-12">
+                      NuHelixX RE automates the busywork — from tagging leads to scheduling follow-ups. Its AI learns your habits, prioritizes tasks, and keeps your pipeline on track. Less admin. More sales.
+                    </p>
+                  </div>
+
+                  {/* Card 3 - Seamless Transactions */}
+                  <div className="mobile-card w-full min-h-[320px] sm:min-h-[360px] md:min-h-[450px] rounded-[28px] bg-[#00bfa5] shadow-xl p-8 sm:p-10 md:p-14">
+                    <h3 className="text-3xl sm:text-4xl md:text-7xl font-[Duck-cry] tracking-wide mb-6 text-center">
+                      Seamless Transactions
+                    </h3>
+                    <p className="font-[poppins] font-light text-base sm:text-lg md:text-3xl md:leading-tight leading-normal mt-8 md:mt-12">
+                      Manage offers, inspections, and closings in one dashboard. Stay on top of deadlines, documents, and deals — effortlessly. NuHelixX RE gives you clarity, confidence, and a smoother client experience.
+                    </p>
+                  </div>
+
+                  {/* Card 4 - Cost (with image) */}
+                  <div className="mobile-card w-full h-[320px] sm:h-[360px] md:h-[450px] rounded-[28px] overflow-hidden shadow-xl">
+                    <div className="w-full h-full relative">
+                      <img
+                        src={property_1}
+                        alt="Cost savings"
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute bottom-6 left-6 text-white">
+                        <div className="text-4xl sm:text-5xl md:text-7xl font-bold mb-1">
+                          Cost
+                        </div>
+                        <div className="text-base sm:text-lg md:text-2xl font-medium">
+                          Save-time-and
+                        </div>
+                        <div className="text-base sm:text-lg md:text-2xl font-medium">
+                          money
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Cost Description */}
+                  <div className="mobile-card w-full bg-[#BCBF4F] shadow-xl rounded-[28px] p-8 sm:p-10 md:p-14">
+                    <p className="font-[poppins] font-light text-base sm:text-lg md:text-3xl leading-tight">
+                      NuHelixX RE saves both time and money by replacing multiple tools with one platform. Data being entered once and AI handling training, tagging, and follow-ups, agents cut hours of admin work every week — turning wasted time into more revenue and measurable cost savings.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-         
 
-        {/* Second Screen */}
-        <section className="w-full lg:w-screen bg-[#F5F5F5] min-h-[100vh] flex flex-col flex-shrink-0">
+        {/* Second Screen - OurServices (visible on all devices) */}
+        <section className="w-full lg:w-screen bg-[#F5F5F5] min-h-screen flex flex-col flex-shrink-0">
           <OurServices />
         </section>
       </div>

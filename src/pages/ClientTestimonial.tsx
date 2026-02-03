@@ -11,14 +11,14 @@ const ClientTestimonial = () => {
       company: "Visibility",
       logo: propert_1,
       testimonial:
-        "“NuHelixX RE gives brokers a unified view of production, pipeline activity, compliance status, and agent performance across the entire organization. Leadership gains clarity without needing additional staff or manual reporting.”",
+        "NuHelixX RE gives brokers a unified view of production, pipeline activity, compliance status, and agent performance across the entire organization. Leadership gains clarity without needing additional staff or manual reporting.",
     },
     {
       name: "AI Oversight",
       company: "Security",
       logo: propert_2,
       testimonial:
-        "“AI identifies risk, stalled deals, and performance gaps early—helping brokers take proactive action instead of reacting too late.”",
+        "AI identifies risk, stalled deals, and performance gaps early—helping brokers take proactive action instead of reacting too late.",
     },
     {
       name: "Scalable Structure",
@@ -44,41 +44,41 @@ const ClientTestimonial = () => {
   ];
 
   return (
-    <section className="min-h-[100vh] flex flex-col gap-[100px] lg:gap-[200px] mt-12 px-4 md:px-12">
-      <div className="text-center mt-[40px] lg:mt-[70px]">
-        <h1 className="font-[Duck-cry] leading-none text-[60px] sm:text-[80px] lg:text-[120px]">
+    <section className="min-h-[100vh] flex flex-col gap-16 md:gap-20 lg:gap-32 mt-12 px-4 md:px-8 lg:px-16">
+      <div className="text-center mt-8 md:mt-12 lg:mt-16">
+        <h1 className="font-[Duck-cry] leading-none text-[48px] sm:text-[60px] md:text-[80px] lg:text-[120px]">
           BROKERAGE <br />
           EXPERIENCE
         </h1>
       </div>
 
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-8 md:gap-12">
         {TestimonialDiv.map((item, index) => (
           <div
             key={index}
-            className="grid grid-cols-1 lg:grid-cols-4 font-[poppins] mt-[30px] lg:mt-[50px] border-t gap-4 lg:gap-0 items-center"
+            className="grid grid-cols-1 lg:grid-cols-3 font-[poppins] mt-6 md:mt-8 lg:mt-12 border-t pt-6 md:pt-8 gap-4 lg:gap-6 items-center"
           >
             {/* Left: Name & Company */}
-            <div className="font-[500] text-sm lg:text-base text-left">
-              <div>{item.name}</div>
-              <div className="text-gray-500">{item.company}</div>
+            <div className="font-[500] text-sm md:text-base lg:text-lg text-center order-1">
+              <div className="text-lg md:text-xl lg:text-2xl font-semibold">{item.name}</div>
+              <div className="text-gray-500 text-sm md:text-base">{item.company}</div>
             </div>
 
-            {/* Center: Image (CENTERED vertically) */}
-            <div className="flex justify-center items-center">
-              <div className="h-[150px] lg:h-[250px] w-[200px] lg:w-[200px] relative rounded-2xl overflow-hidden -mr-0 lg:-mr-72">
+            {/* Center: Image */}
+            <div className="flex justify-center items-center order-2 lg:order-2">
+              <div className="h-[150px] md:h-[200px] lg:h-[200px] w-[160px] md:w-[200px] lg:w-[220px] relative rounded-2xl overflow-hidden">
                 <img
                   src={item.logo}
                   alt={item.name}
-                  className="w-full h-full object-cover rounded-2xl "
+                  className="w-full h-full object-cover rounded-2xl"
                 />
               </div>
             </div>
 
             {/* Right: Testimonial */}
-          <p className="font-[500] text-sm lg:text-base text-gray-700 leading-relaxed lg:col-span-2 ml-80 text-left">
-  {item.testimonial}
-</p>
+            <div className="font-[500] text-sm md:text-base lg:text-lg text-gray-700 leading-relaxed text-center order-3 lg:col-span-1 lg:text-left">
+              {item.testimonial}
+            </div>
           </div>
         ))}
       </div>

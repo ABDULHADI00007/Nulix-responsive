@@ -1,10 +1,12 @@
 "use client"
 import logo from "../../assets/logo.png";
 import { useCallback, useRef, useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 
 export default function Navbar() {
   const headerRef = useRef<HTMLElement | null>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
 
   // measure header height on mount and resize so spacer and scroll offset are accurate
   useEffect(() => {
@@ -102,16 +104,22 @@ export default function Navbar() {
   return (
     // raise z-index so the header stays on top of any pinned/paneled content
     <>
-      <header ref={headerRef} className="flex items-center justify-between px-10 py-6 bg-[#f5f5f5]">
-      {/* Logo */}
-      <div className="flex items-center gap-2">
-        <div>
-          <img src={logo} alt="logo" className="h-28 w-auto" />
+      <header ref={headerRef} className="flex items-center justify-between px-4 md:px-10 py-6 bg-[#f5f5f5]">
+      {/* Logo and Hamburger */}
+      <div className="flex items-center justify-between w-full md:w-auto">
+        <div className="flex items-center gap-2">
+          <img src={logo} alt="logo" className="h-16 md:h-28 w-auto" />
         </div>
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="md:hidden p-2 text-gray-700 hover:text-gray-900"
+        >
+          {isOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="hidden pr-6 md:flex items-center gap-8">
+      {/* Navigation for desktop */}
+      <nav className="hidden md:flex items-center gap-8">
         <a href="#home" onClick={(e) => handleNav(e, 'home')} className="text-gray-700 hover:text-gray-900 font-medium">
           Home
         </a>
@@ -127,6 +135,22 @@ export default function Navbar() {
       </nav>
 
       </header>
+
+      {/* Mobile Navigation */}
+      <nav className={`md:hidden flex-col items-center gap-4 py-4 bg-[#f5f5f5] ${isOpen ? 'flex' : 'hidden'}`}>
+        <a href="#home" onClick={(e) => { handleNav(e, 'home'); setIsOpen(false); }} className="text-gray-700 hover:text-gray-900 font-medium">
+          Home
+        </a>
+        <a href="#analytics" onClick={(e) => { handleNav(e, 'analytics'); setIsOpen(false); }} className="text-gray-700 hover:text-gray-900 font-medium">
+          Analytics
+        </a>
+        <a href="#services" onClick={(e) => { handleNav(e, 'services'); setIsOpen(false); }} className="text-gray-700 hover:text-gray-900 font-medium">
+          Services
+        </a>
+        <a href="#contact" onClick={(e) => { handleNav(e, 'contact'); setIsOpen(false); }} className="text-gray-700 hover:text-gray-900 font-medium">
+          Contact Us
+        </a>
+      </nav>
       {/* spacer keeps document flow undisturbed since header is fixed */}
     </>
   );
