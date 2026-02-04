@@ -91,7 +91,7 @@ function HeroSection() {
               if (headlineTween) headlineTween.kill();
               headlineTween = gsap.fromTo(
                 headlineRef.current,
-                { y: 50, opacity: 0 },
+                { y: 60, opacity: 0 },
                 {
                   y: 0,
                   opacity: 1,
@@ -208,7 +208,7 @@ function HeroSection() {
             
             ScrollTrigger.create({
               trigger: card,
-              start: "top 80%",
+              start: "top 85%",
               onEnter: () => {
                 gsap.to(card, {
                   y: 0,
@@ -232,14 +232,14 @@ function HeroSection() {
     <main
       id="analytics"
       ref={containerRef}
-      className="w-full overflow-x-hidden "
+      className="w-full overflow-x-hidden mt-[110vh]"
     >
       <div ref={innerRef} className="flex flex-col lg:flex-row">
         {/* First Screen */}
         <div className="w-full lg:w-screen lg:h-screen flex-shrink-0">
           <div className="min-h-screen bg-[#f5f5f5]">
             {mobileMenuOpen && (
-              <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-4">
+              <div className="lg:hidden bg-white border-t border-gray-200 px-4 py-4">
                 <nav className="flex flex-col gap-2">
                   <button className="px-6 py-3 rounded-full text-gray-800 hover:bg-gray-100 transition-colors text-left">
                     About
@@ -262,7 +262,7 @@ function HeroSection() {
             )}
 
             {/* ==================== DESKTOP CONTENT ==================== */}
-            <div ref={heroContentRef} className="hidden lg:block pt-8">
+            <div ref={heroContentRef} className="hidden lg:block pt-20">
               <main className="px-4 md:px-8 lg:px-16 py-12 md:py-16">
                 <div className="max-w-7xl flex justify-center mx-auto">
                   <div className="relative">
@@ -423,7 +423,7 @@ function HeroSection() {
             </div>
 
             {/* ==================== MOBILE & TABLET CONTENT ==================== */}
-            <div className="lg:hidden">
+            <div className="lg:hidden pt-20">
               <div className="px-4 sm:px-6 md:px-8 py-8 md:py-12">
                 {/* Main Headline */}
                 <div className="mb-8 md:mb-12">
