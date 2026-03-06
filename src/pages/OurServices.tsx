@@ -1,7 +1,6 @@
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
 import UnsureServicesSuit from "./UnsureServicesSuit";
-import ClientTestimonial from "./ClientTestimonial";
 import ClientExperience from "./ClientExperience";
 import AnalyticsGrowth from "./AnalyticsGrowth";
 import FAQSection from "./Faqs";
@@ -13,6 +12,7 @@ import property_3 from "../assets/property_3.jpg";
 import AgentExperience from "./AgentExperience";
 import TechnologyInnovation from "./TechnologyInnovation";
 import FeatureBuilt from "./FeatureBuilt";
+import BrokerageExperience from "./BrokerageExperience";
 
 type Service = {
   id: string;
@@ -359,12 +359,12 @@ export function OurServices() {
 
         <UnsureServicesSuit />
 
-        <div className="space-y-2 flex flex-col justify-center">
+        <div className="space-y-2 mt-52 flex flex-col justify-center">
           {services.map((s) => (
             <ServiceItem key={s.id} service={s} />
           ))}
         </div>
-        <ClientTestimonial />
+        <BrokerageExperience/>
         <AgentExperience />
         <ClientExperience />
         <AnalyticsGrowth />

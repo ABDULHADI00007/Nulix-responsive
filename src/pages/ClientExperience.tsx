@@ -1,6 +1,8 @@
-import { Search, TrendingUp, Users } from 'lucide-react';
+import { useState } from 'react';
+import { Search, TrendingUp, Users, ChevronRight } from 'lucide-react';
 
 const ClientExperience = () => {
+  const [open, setOpen] = useState(false);
   const experiences = [
     {
       title: 'For Buyers',
@@ -38,17 +40,32 @@ const ClientExperience = () => {
     <section className="mt-16">
       <div className="max-w-8xl mx-auto">
         <div className="text-center mb-16">
-           <div className="text-center mt-[40px] lg:mt-[70px]">
-        <h1 className="font-[Duck-cry] leading-none text-[60px] sm:text-[80px] lg:text-[120px]">
-          CLIENT <br />
-          EXPERIENCE
-        </h1>
-      </div>
-         
+          <div className="text-center mt-[40px] lg:mt-[70px]">
+            <button
+              onClick={() => setOpen(!open)}
+              className="flex items-center justify-center gap-4 mx-auto"
+            >
+              <h1 className="font-[Duck-cry] leading-none text-[60px] sm:text-[80px] lg:text-[120px]">
+                CLIENT <br />
+                EXPERIENCE
+              </h1>
+              <ChevronRight
+                className={`h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 flex-shrink-0 transition-transform duration-300 ${
+                  open ? 'rotate-90' : ''
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-[200px]">
-          {experiences.map((experience, index) => {
+        <div
+          className={`grid justify-items-start transition-all duration-500 ease-in-out ${
+            open ? 'grid-rows-[1fr] opacity-100 mt-14' : 'grid-rows-[0fr] opacity-0 mt-0'
+          }`}
+        >
+          <div className="overflow-hidden w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-[200px]">
+              {experiences.map((experience, index) => {
             const Icon = experience.icon;
             return (
               <div
@@ -100,6 +117,8 @@ const ClientExperience = () => {
               </div>
             );
           })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

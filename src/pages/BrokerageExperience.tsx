@@ -1,10 +1,13 @@
+import { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import propert_1 from "../assets/property-1.png";
 import propert_2 from "../assets/property-2.png";
 import propert_3 from "../assets/property-3.png";
 import property_4 from "../assets/property-4.png";
 import property_5 from "../assets/property-5.png";
 
-const ClientTestimonial = () => {
+const BrokerageExperience = () => {
+  const [open, setOpen] = useState(false);
   const TestimonialDiv = [
     {
       name: "Performance",
@@ -46,11 +49,28 @@ const ClientTestimonial = () => {
   return (
     <section className="min-h-[100vh] flex flex-col gap-16 md:gap-20 lg:gap-32 mt-12 px-4 md:px-8 lg:px-16">
       <div className="text-center mt-8 md:mt-12 lg:mt-16">
-        <h1 className="font-[Duck-cry] leading-none text-[48px] sm:text-[60px] md:text-[80px] lg:text-[120px]">
-          BROKERAGE <br />
-          EXPERIENCE
-        </h1>
+        <button
+          onClick={() => setOpen(!open)}
+          className="flex items-center justify-center gap-4 mx-auto"
+        >
+          <h1 className="font-[Duck-cry] leading-none text-[48px] sm:text-[60px] md:text-[80px] lg:text-[120px]">
+            BROKERAGE <br />
+            EXPERIENCE
+          </h1>
+          <ChevronRight
+            className={`h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 flex-shrink-0 transition-transform duration-300 ${
+              open ? 'rotate-90' : ''
+            }`}
+          />
+        </button>
       </div>
+
+      <div
+        className={`grid justify-items-start transition-all duration-500 ease-in-out ${
+          open ? 'grid-rows-[1fr] opacity-100 mt-0' : 'grid-rows-[0fr] opacity-0 mt-0'
+        }`}
+      >
+        <div className="overflow-hidden w-full">
 
       <div className="flex flex-col gap-8 md:gap-12">
         {TestimonialDiv.map((item, index) => (
@@ -81,9 +101,11 @@ const ClientTestimonial = () => {
             </div>
           </div>
         ))}
+        </div>
+        </div>
       </div>
     </section>
   );
 };
 
-export default ClientTestimonial;
+export default BrokerageExperience;

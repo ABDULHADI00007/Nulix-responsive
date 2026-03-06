@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react"
 export default function TechnologyInnovation() {
   const [open, setOpen] = useState(false)
   return (
-    <section className="w-full py-16 px-0">
+    <section className="w-full py-16 mt-36 px-0">
       <div className="w-full px-0">
         {/* CLICKABLE HEADING */}
         <button
@@ -13,14 +13,15 @@ export default function TechnologyInnovation() {
           className="flex w-full items-center justify-center gap-4"
         >
          <h1 
-  className="text-center mb-2 text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[65px]"
+  className="text-center mb-2 text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[75px]"
   style={{
     fontFamily: 'ITC, sans-serif',
     color: '#212529',
     fontWeight: 'bold',
   }}
 >
-  TECHNOLOGY INNOVATION
+  TECHNOLOGY <br />
+  INNOVATION
 </h1>
          <ChevronRight
   className={`h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 flex-shrink-0 transition-transform duration-300 ${

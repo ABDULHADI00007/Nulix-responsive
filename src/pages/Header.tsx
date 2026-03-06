@@ -170,6 +170,9 @@ const Header = () => {
                 src={logo}
                 alt="NuHelixRE"
                 className="h-10 md:h-12 lg:h-14 w-auto object-contain"
+                style={{
+                  filter: 'hue-rotate(200deg) saturate(1.3) brightness(0.85)'
+                }}
               />
             </div>
 
@@ -187,9 +190,15 @@ const Header = () => {
               </a>
               <a
                 href="#contact"
-                className="px-6 py-2.5 rounded-full text-gray-800 font-[500] transition-colors text-sm lg:text-base border border-transparent hover:border-gray-200 whitespace-nowrap"
+           className="px-6 py-2.5 rounded-full text-gray-800 font-[500] transition-colors text-sm lg:text-base border border-transparent hover:border-gray-200 whitespace-nowrap"
               >
                 Contact Us
+              </a>
+              <a
+                href="#signin"
+                className="px-6 py-2.5 rounded-full bg-[#BCBF4F] text-gray-900 font-[500] transition-all text-sm lg:text-base hover:bg-yellow-500 whitespace-nowrap"
+              >
+                Sign In
               </a>
             </div>
 
@@ -239,10 +248,17 @@ const Header = () => {
             </a>
             <a
               href="#contact"
-              className="px-8 py-3 rounded-full text-gray-800 font-[500] transition-colors text-xl border border-transparent hover:border-gray-200"
+             className="text-2xl text-gray-800 hover:text-[#BCBF4F] font-[500] transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               Contact Us
+            </a>
+            <a
+              href="#signin"
+              className="px-8 py-3 rounded-full bg-[#BCBF4F] text-gray-900 font-[500] transition-all text-xl hover:bg-yellow-500"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Sign In
             </a>
           </div>
         </div>
@@ -261,6 +277,9 @@ const Header = () => {
           <div 
             ref={backgroundOverlayRef}
             className="absolute inset-0" 
+            style={{
+              backgroundColor: 'rgba(0, 0, 0, 0.3)',
+            }}
           />
         </div>
 
@@ -272,6 +291,9 @@ const Header = () => {
               src={logo}
               alt="NuHelixRE"
               className="w-full max-w-xl sm:max-w-2xl md:max-w-3xl lg:max-w-4xl mx-auto"
+              style={{
+                filter: 'hue-rotate(200deg) saturate(1.3) brightness(0.85)'
+              }}
             />
           </div>
         </div>

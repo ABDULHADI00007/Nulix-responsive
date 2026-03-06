@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 import { Bracket } from "./HeroSection";
 import property_1 from "../assets/property_1.jpg";
 
@@ -232,6 +233,8 @@ const countries = [
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 export default function Contact() {
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -243,8 +246,32 @@ export default function Contact() {
     additionalNotes: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (recaptchaRef.current) {
+      const token = await recaptchaRef.current.executeAsync();
+      setRecaptchaToken(token);
+      
+      if (!token) {
+        alert('reCAPTCHA verification failed. Please try again.');
+        return;
+      }
+      
+      console.log('Form submitted with token:', token);
+      console.log('Form data:', formData);
+      
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        countryCode: "+1",
+        companyName: "",
+        websiteUrl: "",
+        additionalNotes: "",
+      });
+    }
   };
 
   const handleChange = (
@@ -339,27 +366,17 @@ export default function Contact() {
                   <label className="block font-[poppins] text-sm font-medium text-foreground mb-2">
                     Phone Number *
                   </label>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <select 
-                      name="countryCode"
-                      value={formData.countryCode}
-                      onChange={handleChange}
-                      className="px-3 py-3 font-[poppins] w-full sm:w-[30%] outline-none   border border-input rounded-full text-foreground text-sm"
-                      data-testid="select-country-code"
-                    >
-                      {countries.map((country, index) => (
-                        <option key={index} value={country.code}>
-                          {country.flag} {country.name} {country.code}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="flex items-center gap-2">
+                    <div className="px-4  py-3 font-[poppins] bg-background border border-input rounded-full text-foreground text-sm font-medium whitespace-nowrap">
+                      +1 (US)
+                    </div>
                     <input 
                       type="tel" 
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
                       required 
-                      className="flex-1 font-[poppins] px-4 py-3 outline-none   border border-input rounded-full text-foreground" 
+                      className="flex-1 font-[poppins] px-4 py-3 outline-none border border-input rounded-full text-foreground" 
                       placeholder="(555) 123-4567"
                       data-testid="input-phone"
                     />
@@ -411,6 +428,15 @@ export default function Contact() {
                     placeholder="Tell us about your project..."
                     data-testid="textarea-additional-notes"
                   ></textarea>
+                </div>
+
+                {/* reCAPTCHA */}
+                <div className="flex justify-center">
+                  <ReCAPTCHA
+                    ref={recaptchaRef}
+                    size="invisible"
+                    sitekey="YOUR_RECAPTCHA_SITE_KEY_HERE"
+                  />
                 </div>
 
              <div className="w-full flex justify-center items-center">
